@@ -79,7 +79,9 @@ p { margin: 0; max-width: 68ch; }
   display: grid; gap: 2px; align-content: start; padding: 10px 12px; text-decoration: none; color: inherit;
   background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
 }
-.index a:hover, .index a:focus-visible { border-color: var(--accent); outline: none; }
+.index a:focus-visible { border-color: var(--accent); outline: none; }
+/* Touch screens keep :hover on the last thing tapped, so only real pointers get it. */
+@media (hover: hover) { .index a:hover { border-color: var(--accent); } }
 .index b { font-family: var(--font-display); }
 .index span { font-size: 0.85rem; color: var(--muted); }
 
@@ -89,12 +91,19 @@ p { margin: 0; max-width: 68ch; }
   background: var(--bg); padding-block: 10px; display: grid; gap: 8px;
   border-bottom: 1px solid var(--line);
 }
+.search-row { display: flex; gap: 8px; }
 .search input {
-  width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem;
+  flex: 1; min-width: 0; width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem;
   padding: 9px 12px; border: 1px solid var(--line); border-radius: 4px;
   background: var(--panel); color: var(--fg);
 }
 .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search .clear {
+  font: inherit; font-size: 0.95rem; padding: 0 14px; cursor: pointer; touch-action: manipulation;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--fg);
+}
+.search .clear[hidden] { display: none; }
+.search .clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .status { font-size: 0.9rem; color: var(--muted); min-height: 1.5em; }
 .status strong { color: var(--fg); }
 
@@ -109,6 +118,12 @@ p { margin: 0; max-width: 68ch; }
   background: oklch(var(--item-l) var(--item-c) var(--h));
 }
 .legend button:focus-visible { outline: 2px solid var(--hit); }
+.legend button[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 0 2px var(--hit); }
+/* Tap targets: no double-tap zoom delay, no text selection or callout on long press. */
+.item, .legend button, tbody tr {
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.item, .legend button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .grids { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
 .grid-box { display: grid; gap: 4px; }
 .grid-box .label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -163,7 +178,10 @@ tr.excluded td.name { color: var(--muted); font-weight: 400; }
   <nav class="index" id="index" aria-label="Mules"></nav>
 
   <div class="search">
-    <input id="q" type="search" autocomplete="off">
+    <div class="search-row">
+      <input id="q" type="search" autocomplete="off">
+      <button type="button" class="clear" id="clear" hidden>Clear</button>
+    </div>
     <div class="status" id="status" aria-live="polite"></div>
   </div>
 
@@ -258,7 +276,7 @@ $("#rows").innerHTML = ITEMS.map(i => {
 }).join("");
 
 // Search, legend filter, and selection
-const q = $("#q"), status = $("#status");
+const q = $("#q"), status = $("#status"), clearBtn = $("#clear");
 const norm = s => s.toLowerCase().replace(/[’']/g, "");
 const keyOf = new Map(PLAN.mules.flatMap(m => m.placements.map(p => [p.name, p.key])));
 let keyFilter = null;
@@ -283,6 +301,8 @@ function apply(hits, label) {
 
 function render() {
   document.querySelectorAll(".item.picked").forEach(e => e.classList.remove("picked"));
+  document.querySelectorAll(".legend button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.key === keyFilter)));
+  clearBtn.hidden = !keyFilter && !q.value.trim();
   if (keyFilter) return apply(ITEMS.filter(i => keyOf.get(i.name) === keyFilter), keyFilter);
   const t = norm(q.value.trim());
   if (!t) {
@@ -297,22 +317,44 @@ function render() {
 }
 q.addEventListener("input", () => { keyFilter = null; render(); });
 
-function pick(name, scroll) {
+function clearAll() { keyFilter = null; q.value = ""; render(); }
+clearBtn.addEventListener("click", () => { clearAll(); q.focus(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && (keyFilter || q.value)) clearAll(); });
+
+// Filtering hides whole mule cards, which moves everything below the search bar.
+// Keep the thing that was tapped under the finger instead of letting it jump away.
+function keepInPlace(el, fn) {
+  const before = el.getBoundingClientRect().top;
+  fn();
+  if (el.isConnected && el.offsetParent) window.scrollBy(0, el.getBoundingClientRect().top - before);
+}
+// The on-screen keyboard stays up on iPad when a non-input is tapped; put it away.
+function dropKeyboard() { if (document.activeElement === q) q.blur(); }
+
+function pick(name, scroll, el) {
   keyFilter = null; q.value = name; render();
-  const el = document.querySelector(`.item[data-name="${CSS.escape(name)}"]`);
+  el = el || document.querySelector(`.item[data-name="${CSS.escape(name)}"]`);
   if (el) { el.classList.add("picked"); if (scroll) el.closest(".mule").scrollIntoView({ behavior: "smooth", block: "start" }); }
 }
+// Tapping the picked item or the active chip again turns it off.
+function toggleItem(it) {
+  dropKeyboard();
+  keepInPlace(it, () => it.classList.contains("picked") ? clearAll() : pick(it.dataset.name, false, it));
+}
 mulesEl.addEventListener("click", e => {
-  const it = e.target.closest(".item"); if (it) return pick(it.dataset.name);
+  const it = e.target.closest(".item"); if (it) return toggleItem(it);
   const b = e.target.closest(".legend button");
-  if (b) { keyFilter = b.dataset.key; q.value = ""; render(); }
+  if (b) {
+    dropKeyboard();
+    keepInPlace(b, () => keyFilter === b.dataset.key ? clearAll() : (keyFilter = b.dataset.key, q.value = "", render()));
+  }
 });
 mulesEl.addEventListener("keydown", e => {
   const it = e.target.closest(".item");
-  if (it && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(it.dataset.name); }
+  if (it && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleItem(it); }
 });
 $("#rows").addEventListener("click", e => {
-  const r = e.target.closest("tr"); if (r && byName.get(r.dataset.name).mule) pick(r.dataset.name, true);
+  const r = e.target.closest("tr"); if (r && byName.get(r.dataset.name).mule) { dropKeyboard(); pick(r.dataset.name, true); }
 });
 render();
 </script>
