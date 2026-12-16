@@ -13,7 +13,11 @@ plus a plan for storing one of each across mule characters (10×10 stash +
   type, storage group, base, tier, size, level requirement, and location.
 - `mule_plan.json` / `unique_mule_plan.json` — each mule's contents with
   0-indexed x/y from the top-left of each grid.
-- `mules.html` / `uniques.html` — viewers for each plan with search.
+- `site/` — the static site (not committed; the deploy builds it):
+  - `index.html` / `uniques.html` — viewers for each mule plan with search.
+  - `leveling.html` — where to level: the route by character level, built
+    from `xp_table.json` (experience kept per act at each level, transcribed
+    from a community leveling table) by `leveling.template.html`.
 
 ## Layout rules
 
@@ -46,12 +50,15 @@ regenerating to see what the patch changed. Adding sets will usually move
 the sets that come after them alphabetically to different mules.
 
 To change the grid sizes, edit `GRIDS` in `build.py`. The page's look lives in
-`mules.template.html`; `build.py` fills in the data to produce both pages.
+`mules.template.html`; `build.py` fills in the data to produce both mule pages.
 
 ## Hosting
 
-`build.py` also writes `site/index.html` and `site/uniques.html`, standalone
-copies of the viewers with links between them.
+Open `site/index.html` locally after a build to browse the site. Every page shares one header, built from `SITE_PAGES` in `build.py`
+(file, label, section; pages in the same section are grouped). To add a tool:
+write its template with a `<!--SITE_NAV-->` placeholder where the header goes,
+have `main()` write it into `site/`, and add it to `SITE_PAGES`. The build
+stops if `SITE_PAGES` names a page it didn't write.
 On every push to `main`, `.github/workflows/pages.yml` runs the build and
 deploys `site/` to GitHub Pages (enable Pages with source "GitHub Actions").
 

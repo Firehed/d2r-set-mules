@@ -64,14 +64,6 @@ p { margin: 0; max-width: 68ch; }
 .lede { color: var(--muted); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-/* Page switcher (static site only) */
-.pages { display: flex; flex-wrap: wrap; gap: 6px; }
-.pages a {
-  font-size: 0.85rem; padding: 3px 10px; border-radius: 99px; text-decoration: none;
-  color: var(--muted); border: 1px solid var(--line);
-}
-.pages a[aria-current="page"] { color: var(--fg); border-color: var(--accent); }
-.pages a:focus-visible { outline: 2px solid var(--accent); }
 
 /* Summary index */
 .index { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
@@ -174,7 +166,7 @@ tr.excluded td.name { color: var(--muted); font-weight: 400; }
 
 <div class="wrap">
   <header style="display:grid;gap:8px">
-    <nav class="pages" id="pages" aria-label="Pages" hidden></nav>
+    <!--SITE_NAV-->
     <h1 id="heading"></h1>
     <p class="lede" id="lede"></p>
   </header>
@@ -207,7 +199,6 @@ tr.excluded td.name { color: var(--muted); font-weight: 400; }
 const PAGE = /*PAGE*/;
 const ITEMS = /*ITEMS*/;
 const PLAN = /*PLAN*/;
-const NAV = /*NAV*/;
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -218,11 +209,6 @@ $("#heading").textContent = PAGE.title;
 $("#lede").textContent = PAGE.lede;
 $("#table-title").textContent = PAGE.table;
 $("#q").placeholder = PAGE.placeholder;
-if (NAV.length) {
-  const pages = $("#pages");
-  pages.innerHTML = NAV.map(n => `<a href="${esc(n.href)}"${n.current ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`).join("");
-  pages.hidden = false;
-}
 
 const byName = new Map(ITEMS.map(i => [i.name, i]));
 const muleName = n => `${PAGE.mule} ${n}`;

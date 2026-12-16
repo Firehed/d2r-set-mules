@@ -5,17 +5,45 @@ Usage: python3 -I build.py [data dir]
 
 Reads the game data from data/ (see fetch_data.py) unless another directory
 is given. Writes next to this script:
-  set_items.{csv,json}     mule_plan.json          mules.html
-  unique_items.{csv,json}  unique_mule_plan.json   uniques.html
-  site/index.html, site/uniques.html (standalone copies for static hosting)
+  set_items.{csv,json}     mule_plan.json
+  unique_items.{csv,json}  unique_mule_plan.json
+and the static site into site/: index.html (set mules), uniques.html, and
+leveling.html (from xp_table.json).
 """
 import csv
 import json
+from html import escape as html_escape
 import sys
 from pathlib import Path
 
 GRIDS = [("Stash", 10, 10), ("Inventory", 10, 4)]  # name, width, height
 OUT = Path(__file__).resolve().parent
+
+# Every page of the static site, in nav order: (file, label, section). Pages
+# that share a section are grouped under its name in the header. To add a
+# tool, write its page into site/ in main() and list it here.
+SITE_NAME = "D2R Tools"
+SITE_PAGES = [
+    ("index.html", "Set Items", "Mules"),
+    ("uniques.html", "Uniques", "Mules"),
+    ("leveling.html", "Where to Level", "Leveling"),
+]
+
+# Site header styles; uses the --fg/--muted/--line/--accent/--font-* tokens
+# every page template defines.
+SITE_NAV_CSS = """<style>
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.site-nav .brand { font: 700 1rem var(--font-display); letter-spacing: 0.04em; color: var(--fg); text-decoration: none; margin-right: 6px; }
+.site-nav .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.site-nav .label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.site-nav a:not(.brand) {
+  font-size: 0.9rem; padding: 4px 12px; border-radius: 99px; text-decoration: none;
+  color: var(--muted); border: 1px solid var(--line); touch-action: manipulation;
+}
+.site-nav a[aria-current="page"] { color: var(--fg); border-color: var(--accent); }
+.site-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .site-nav a:not(.brand):not([aria-current]):hover { color: var(--fg); } }
+</style>"""
 
 # Base item type code -> slot label used for display and ordering within a set.
 SLOT_ORDER = ["Helm", "Armor", "Weapon", "Shield", "Gloves", "Belt", "Boots", "Amulet", "Ring"]
@@ -366,17 +394,33 @@ def page_items(items, group, note):
     } for i in items]
 
 
-def render(template, page, items, plan, nav):
+def site_nav(current):
+    """The site header, marking the page at `current` as the one shown."""
+    groups = {}
+    for href, label, section in SITE_PAGES:
+        groups.setdefault(section, []).append((href, label))
+    parts = [f'<a class="brand" href="{SITE_PAGES[0][0]}">{html_escape(SITE_NAME)}</a>']
+    for section, links in groups.items():
+        label = f'<span class="label">{html_escape(section)}</span>' if len(links) > 1 else ""
+        current_attr = ' aria-current="page"'
+        anchors = "".join(
+            f'<a href="{href}"{current_attr if href == current else ""}>{html_escape(text)}</a>'
+            for href, text in links)
+        parts.append(f'<span class="group">{label}{anchors}</span>')
+    return SITE_NAV_CSS + '\n<nav class="site-nav" aria-label="Site">' + "".join(parts) + "</nav>"
+
+
+def render(template, page, items, plan, current):
     grids = [{"name": n, "width": w, "height": h} for n, w, h in GRIDS]
     html = template.replace("<title>Item Mules</title>", f"<title>{page['title']}</title>")
-    for key, value in (("PAGE", page), ("ITEMS", items), ("PLAN", {"grids": grids, "mules": plan}), ("NAV", nav)):
+    for key, value in (("PAGE", page), ("ITEMS", items), ("PLAN", {"grids": grids, "mules": plan})):
         html = html.replace(f"/*{key}*/", json.dumps(value, ensure_ascii=False))
-    return html
+    return html.replace("<!--SITE_NAV-->", site_nav(current))
 
 
 def standalone(html):
-    # mules.html and uniques.html are fragments that the Artifact viewer wraps
-    # in its own document; static hosting needs the full thing.
+    # Templates are page fragments (head tags and body content); wrap one in a
+    # full document.
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'
@@ -428,15 +472,23 @@ def main():
     }
 
     pages = [
-        ("mules", "index.html", set_page, page_items(set_items, "set", lambda i: "" if i["expansion"] else "Classic"), set_plan),
-        ("uniques", "uniques.html", uniq_page, page_items(uniq_items, "group", lambda i: i["tier"] or ""), uniq_plan),
+        ("index.html", set_page, page_items(set_items, "set", lambda i: "" if i["expansion"] else "Classic"), set_plan),
+        ("uniques.html", uniq_page, page_items(uniq_items, "group", lambda i: i["tier"] or ""), uniq_plan),
     ]
     site = OUT / "site"
     site.mkdir(exist_ok=True)
-    for stem, site_name, page, items, plan in pages:
-        (OUT / f"{stem}.html").write_text(render(template, page, items, plan, []), encoding="utf-8")
-        nav = [{"href": s, "label": p["title"], "current": s == site_name} for _, s, p, _, _ in pages]
-        (site / site_name).write_text(standalone(render(template, page, items, plan, nav)), encoding="utf-8")
+    for site_name, page, items, plan in pages:
+        (site / site_name).write_text(standalone(render(template, page, items, plan, site_name)), encoding="utf-8")
+
+    # Leveling guide
+    xp = (OUT / "xp_table.json").read_text(encoding="utf-8")
+    leveling = (OUT / "leveling.template.html").read_text(encoding="utf-8").replace("/*XP*/", xp.strip())
+    (site / "leveling.html").write_text(
+        standalone(leveling.replace("<!--SITE_NAV-->", site_nav("leveling.html"))), encoding="utf-8")
+
+    missing = [href for href, _, _ in SITE_PAGES if not (site / href).exists()]
+    if missing:
+        raise SystemExit(f"SITE_PAGES lists pages the build didn't write: {', '.join(missing)}")
 
     for label, items, plan in (("set", set_items, set_plan), ("unique", uniq_items, uniq_plan)):
         print(f"{len(items)} {label} items -> {len(plan)} mules")
