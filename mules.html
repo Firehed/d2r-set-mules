@@ -108,7 +108,8 @@ p { margin: 0; max-width: 68ch; }
 .status strong { color: var(--fg); }
 
 /* Mule cards */
-.mule { display: grid; gap: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; scroll-margin-top: 120px; }
+.mule { display: grid; gap: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--search-h, 120px) + 12px); }
 .mule-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .mule-head .range { color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -145,7 +146,6 @@ p { margin: 0; max-width: 68ch; }
   font-size: 0.62rem; line-height: 1.1; padding: 2px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; text-align: center;
   hyphens: auto; word-break: break-word;
-  transition: opacity 120ms;
 }
 .item:focus-visible { outline: 2px solid var(--hit); outline-offset: 1px; z-index: 1; }
 .dim .item:not(.match) { opacity: 0.18; }
@@ -157,15 +157,19 @@ p { margin: 0; max-width: 68ch; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; background: var(--panel); }
+th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--panel); }
 td.name { color: var(--accent); font-weight: 600; }
+td.name button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  text-align: left; touch-action: manipulation;
+}
+td.name button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 tbody tr { cursor: pointer; }
 tr.group-start td { border-top: 2px solid var(--line); }
 tr.excluded { cursor: default; }
 tr.excluded td { color: var(--muted); }
 tr.excluded td.name { color: var(--muted); font-weight: 400; }
 .pill { font-size: 0.72rem; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .item { transition: none; } }
 </style>
 
 <div class="wrap">
@@ -269,7 +273,7 @@ let prevGroup = null;
 $("#rows").innerHTML = ITEMS.map(i => {
   const start = i.group !== prevGroup; prevGroup = i.group;
   return `<tr class="${start ? "group-start" : ""} ${i.mule ? "" : "excluded"}" data-name="${esc(i.name)}">
-    <td class="name">${esc(i.name)}</td><td>${esc(i.group)}</td>
+    <td class="name">${i.mule ? `<button type="button">${esc(i.name)}</button>` : esc(i.name)}</td><td>${esc(i.group)}</td>
     <td>${esc(i.base)}</td><td>${esc(i.slot)}</td><td class="mono">${i.width}×${i.height}</td>
     <td class="mono">${i.req ?? ""}</td><td>${i.note ? `<span class="pill">${esc(i.note)}</span>` : ""}</td>
     <td>${esc(where(i))}</td></tr>`;
@@ -317,6 +321,10 @@ function render() {
 }
 q.addEventListener("input", () => { keyFilter = null; render(); });
 
+// Jumps to a mule land below the sticky search bar, whose height changes as the status wraps.
+const searchEl = $(".search");
+new ResizeObserver(() => document.documentElement.style.setProperty("--search-h", `${searchEl.offsetHeight}px`)).observe(searchEl);
+
 function clearAll() { keyFilter = null; q.value = ""; render(); }
 clearBtn.addEventListener("click", () => { clearAll(); q.focus(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && (keyFilter || q.value)) clearAll(); });
@@ -334,7 +342,7 @@ function dropKeyboard() { if (document.activeElement === q) q.blur(); }
 function pick(name, scroll, el) {
   keyFilter = null; q.value = name; render();
   el = el || document.querySelector(`.item[data-name="${CSS.escape(name)}"]`);
-  if (el) { el.classList.add("picked"); if (scroll) el.closest(".mule").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  if (el) { el.classList.add("picked"); if (scroll) el.closest(".mule").scrollIntoView({ block: "start" }); }
 }
 // Tapping the picked item or the active chip again turns it off.
 function toggleItem(it) {
@@ -353,6 +361,7 @@ mulesEl.addEventListener("keydown", e => {
   const it = e.target.closest(".item");
   if (it && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleItem(it); }
 });
+$("#index").addEventListener("click", e => { if (e.target.closest("a") && (keyFilter || q.value)) clearAll(); });
 $("#rows").addEventListener("click", e => {
   const r = e.target.closest("tr"); if (r && byName.get(r.dataset.name).mule) { dropKeyboard(); pick(r.dataset.name, true); }
 });
