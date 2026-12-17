@@ -22,6 +22,9 @@ FILES = [
     "json/setitems.json", "json/sets.json",
     "json/armor.json", "json/weapons.json", "json/misc.json",
     "json/uniqueitems.json",
+    # Runewords: the words, rune bonuses, and what's needed to describe stats.
+    "json/runes.json", "json/gems.json", "json/properties.json", "json/itemstatcost.json",
+    "json/skills.json", "json/skilldesc.json", "json/monstats.json",
     "json/localestrings-eng.json", "json/allstrings-eng.json",
     "LICENSE",
 ]

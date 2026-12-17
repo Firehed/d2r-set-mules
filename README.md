@@ -6,6 +6,9 @@ files where possible and published as a static site on GitHub Pages.
 - **Set Item Mules** / **Uniques**: every set and unique item with its
   inventory size, packed onto mule characters (10×10 stash + 10×4 inventory)
   so one of everything has a fixed place. Searchable.
+- **Runewords**: every runeword by slot, with its runes, level, allowed bases,
+  and stats including the runes' own bonuses for that slot. Filterable, and
+  sortable by level or name.
 - **Where to Level**: for each character level, the act that keeps most of
   the monsters' experience while staying on-level, plus the whole route.
 
@@ -32,7 +35,9 @@ fetch_data.py     downloads game data into data/
 d2r/              one module per page family, plus the shared shell
   site.py           Page, header nav, layout, writing site/
   gamedata.py       reading data/
+  stats.py          item stats as readable text (shared by item pages)
   mules.py          item lists, mule packing, the two mule pages
+  runewords.py      the runewords page
   leveling.py       the leveling page
 templates/        page HTML with $slots the build fills in
 static/           site.css (shared) and each page's own .css/.js
@@ -85,6 +90,13 @@ To change the grid sizes, edit `GRIDS` in `d2r/mules.py`.
   storage group, base, tier, size, level requirement, and location.
 - `mule_plan.json` / `unique_mule_plan.json`: each mule's contents with
   0-indexed x/y from the top-left of each grid.
+
+## Runewords
+
+Runewords come from `runes.json`, rune bonuses from `gems.json`. Stat text is
+worded in `d2r/stats.py`, one entry per property code; a code it doesn't know
+stops the build. The Ladder tag depends on `CURRENT_LADDER_SEASON` in
+`d2r/runewords.py`, which needs bumping when a season starts.
 
 ## Leveling data
 

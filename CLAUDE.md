@@ -34,6 +34,7 @@ layout, build commands, and how to add a page.
   Each page picks an accent via its `theme`.
 - Game text: `GameData.text()` prefers `allstrings-eng.json` (the current
   game's strings) over `localestrings-eng.json` (older, a few stale names).
+  Item stats are worded in `d2r/stats.py`; add new property codes there.
 - Python stays standard-library only and runs on 3.9 (the local
   `python3`): no `match`, no backslashes inside f-string expressions.
 
