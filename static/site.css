@@ -75,6 +75,7 @@ tbody tr:last-child td { border-bottom: 0; }
 th { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 th.r, td.r { text-align: right; }
 tr.group-start td { border-top: 2px solid var(--line); }
+td.text { white-space: normal; }  /* text columns wrap so the table fits */
 .pill { font-size: 0.72rem; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
 
 /* Controls */
@@ -107,6 +108,16 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
   .stack td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font: 0.85rem var(--font-body); }
   .stack td:empty { display: none; }
 }
+
+/* Filter bar for pages of grouped tables (filter.js) */
+.filter {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: grid; gap: 8px; padding-block: 10px;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.filter .status { font-size: 0.9rem; color: var(--muted); min-height: 1.5em; }
+h2 .count { font: 0.9rem var(--font-mono); color: var(--muted); margin-left: 6px; }
+ul.stats { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; }
 
 ul.notes { margin: 0; padding-left: 1.2em; color: var(--muted); max-width: 72ch; display: grid; gap: 6px; }
 ul.notes strong { color: var(--fg); font-weight: 600; }

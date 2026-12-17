@@ -82,8 +82,6 @@
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 
-/* Item table: text columns wrap so the table fits the page instead of
-   scrolling sideways inside it. */
-td.text { white-space: normal; }
+/* Item table */
 td.name { color: var(--accent); font-weight: 600; }
 tr.excluded td, tr.excluded td.name { color: var(--muted); font-weight: 400; }

@@ -1,32 +1,10 @@
-// Runewords page: filter rows by text, and sort each table by name or level.
-// The tables are already in the page, sorted by level.
+// Runewords page: sort each table by name or level (filter.js does the
+// filtering). The tables are already in the page, sorted by level.
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-const q = $("#q"), status = $("#status");
 const sections = $$(".slot");
-const total = new Set($$("tbody tr").map(r => r.dataset.name)).size;
-
-$(".filter").hidden = false;
-
-function filter() {
-  const words = q.value.toLowerCase().replace(/[’']/g, "'").split(/\s+/).filter(Boolean);
-  const names = new Set();
-  for (const section of sections) {
-    let shown = 0;
-    for (const row of $$("tbody tr", section)) {
-      const hit = words.every(w => row.dataset.search.includes(w));
-      row.hidden = !hit;
-      if (hit) { shown++; names.add(row.dataset.name); }
-    }
-    section.hidden = shown === 0;
-    $(".count", section).textContent = words.length ? `${shown}` : `${$$("tbody tr", section).length}`;
-  }
-  status.textContent = words.length
-    ? (names.size ? `${names.size} of ${total} runewords` : "No matches.")
-    : `${total} runewords`;
-}
 
 // Sorting applies to every table so they stay consistent.
 const compare = {
@@ -55,6 +33,3 @@ for (const th of $$("th[data-sort]")) {
   });
 }
 
-q.addEventListener("input", filter);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && q.value) { q.value = ""; filter(); } });
-filter();

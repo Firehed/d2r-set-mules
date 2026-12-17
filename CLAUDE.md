@@ -26,9 +26,11 @@ layout, build commands, and how to add a page.
   `$slots` with escaped HTML. Escape every game-data string with
   `html.escape`.
 - No scroll areas inside the page. Tables sit in `.table-wrap`, which clips
-  rather than scrolls, so a table has to fit: let text columns wrap
-  (`white-space: normal`). Give the table `class="stack"` and each cell a
+  rather than scrolls, so a table has to fit: give text columns
+  `class="text"` so they wrap. Give the table `class="stack"` and each cell a
   `data-label` so it turns into labeled blocks below 600px.
+- Pages of grouped tables with a text filter use `static/filter.js` (see its
+  header comment for the markup) rather than their own filter code.
 - Styles: `static/site.css` holds the shared tokens and components (panels,
   tables, controls, header). Page CSS/JS goes in `static/<page>.css` / `.js`.
   Each page picks an accent via its `theme`.

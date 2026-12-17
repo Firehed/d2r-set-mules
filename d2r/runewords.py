@@ -6,12 +6,9 @@ stats shown include them, as the game's tooltip does.
 """
 from html import escape
 
+from .gamedata import CURRENT_LADDER_SEASON, ladder_only
 from .site import Page, template
 from .stats import Prop, StatText
-
-# Ladder-only runewords carry the seasons they're ladder-only for. Update this
-# when a new season starts; it only decides which ones get the Ladder tag.
-CURRENT_LADDER_SEASON = 13
 
 # Slot -> (item types in it, which rune bonuses apply), in page order.
 SLOTS = [
@@ -55,7 +52,6 @@ def runewords(game):
                for i in range(1, 8) if raw.get(f"T1Code{i}")]
         types = [raw[f"itype{i}"] for i in range(1, 7) if raw.get(f"itype{i}")]
         excluded = [raw[f"etype{i}"] for i in range(1, 4) if raw.get(f"etype{i}")]
-        first, last = raw.get("firstLadderSeason"), raw.get("lastLadderSeason")
         for t in types:
             if t not in slot_of:
                 raise SystemExit(f"Unknown item type {t!r} for {raw['*Rune Name']}: add it to SLOTS and TYPE_NAMES")
@@ -70,7 +66,7 @@ def runewords(game):
                 "runes": [rune_name(game, r) for r in runes],
                 "level": max(game.bases[r][1]["levelreq"] for r in runes),
                 "bases": [TYPE_NAMES[t] for t in here] + [f"not {TYPE_NAMES[t].lower()}" for t in excluded],
-                "ladder": bool(first) and first <= CURRENT_LADDER_SEASON <= last,
+                "ladder": ladder_only(raw),
                 "stats": stats.describe(props),
             })
     rows.sort(key=lambda r: (r["level"], r["name"]))
@@ -107,5 +103,5 @@ def build(game):
         file="runewords.html", section="Items", label="Runewords", title="Runewords", theme="runewords",
         lede=f"Ladder: ladder-only in season {CURRENT_LADDER_SEASON}.",
         body=template("runewords.html", sections="\n".join(sections)),
-        styles=["runewords.css"], scripts=["runewords.js"],
+        styles=["runewords.css"], scripts=["filter.js", "runewords.js"],
     )

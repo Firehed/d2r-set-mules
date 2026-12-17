@@ -1,13 +1,4 @@
-/* Runewords page: a filter bar, then one table per slot. */
-
-.filter {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
-  display: grid; gap: 8px; padding-block: 10px;
-  background: var(--bg); border-bottom: 1px solid var(--line);
-}
-.status { font-size: 0.9rem; color: var(--muted); min-height: 1.5em; }
-
-h2 .count { font: 0.9rem var(--font-mono); color: var(--muted); margin-left: 6px; }
+/* Runewords page: one table per slot. */
 
 .slot td { vertical-align: top; }
 .slot td.name b { color: var(--accent); }
@@ -16,7 +7,6 @@ h2 .count { font: 0.9rem var(--font-mono); color: var(--muted); margin-left: 6px
 .slot td.name .muted { display: block; font-size: 0.8rem; }
 .slot td.bases { white-space: normal; min-width: 7em; color: var(--muted); }
 .slot td:last-child { white-space: normal; min-width: 16em; width: 100%; }
-ul.stats { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; }
 
 /* Sortable headers (the script turns them into buttons) */
 th button {

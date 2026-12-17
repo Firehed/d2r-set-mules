@@ -1,6 +1,15 @@
 """Reading the D2R game data that fetch_data.py downloads into data/."""
 import json
 
+# Some runewords and recipes are ladder-only for a range of seasons. Update
+# this when a new season starts; it only decides what gets a Ladder tag.
+CURRENT_LADDER_SEASON = 13
+
+
+def ladder_only(raw):
+    first, last = raw.get("firstLadderSeason"), raw.get("lastLadderSeason")
+    return bool(first) and first <= CURRENT_LADDER_SEASON <= last
+
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
