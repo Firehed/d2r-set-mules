@@ -9,9 +9,10 @@ def load(path):
 class GameData:
     def __init__(self, data_dir):
         self.dir = data_dir
-        self.strings = load(data_dir / "localestrings-eng.json")
-        # Newer items (Reign of the Warlock) only have names in allstrings.
-        self.allstrings = load(data_dir / "allstrings-eng.json")
+        # allstrings is the current game's string table; localestrings is the
+        # older one, with a few stale names ("Patter", "Flame"). Prefer the new.
+        self.strings = load(data_dir / "allstrings-eng.json")
+        self.old_strings = load(data_dir / "localestrings-eng.json")
         self.bases = {}  # item code -> (source file, base item record)
         for f in ("weapons.json", "armor.json", "misc.json"):
             for b in load(data_dir / f).values():
@@ -21,7 +22,7 @@ class GameData:
         return load(self.dir / name)
 
     def text(self, key, fallback=None):
-        return self.strings.get(key) or self.allstrings.get(key) or fallback or key
+        return self.strings.get(key) or self.old_strings.get(key) or fallback or key
 
     def base_name(self, code):
         return self.text(code, self.bases[code][1]["name"])

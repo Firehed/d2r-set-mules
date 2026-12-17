@@ -28,6 +28,8 @@ layout, build commands, and how to add a page.
 - Styles: `static/site.css` holds the shared tokens and components (panels,
   tables, controls, header). Page CSS/JS goes in `static/<page>.css` / `.js`.
   Each page picks an accent via its `theme`.
+- Game text: `GameData.text()` prefers `allstrings-eng.json` (the current
+  game's strings) over `localestrings-eng.json` (older, a few stale names).
 - Python stays standard-library only and runs on 3.9 (the local
   `python3`): no `match`, no backslashes inside f-string expressions.
 
