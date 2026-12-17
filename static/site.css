@@ -12,7 +12,7 @@
 /* Accents follow the game's item colors, darkened for a light background. */
 [data-theme="sets"]     { --accent: #1c7a2a; }
 [data-theme="uniques"], [data-theme="runewords"] { --accent: #8a6a1f; }
-[data-theme="leveling"] { --accent: #a4520f; }
+[data-theme="leveling"], [data-theme="cube"] { --accent: #a4520f; }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -22,7 +22,7 @@
   }
   [data-theme="sets"]     { --accent: #3fdc4f; }
   [data-theme="uniques"], [data-theme="runewords"] { --accent: #c7b377; }
-  [data-theme="leveling"] { --accent: #e8a04a; }
+  [data-theme="leveling"], [data-theme="cube"] { --accent: #e8a04a; }
 }
 
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body); }

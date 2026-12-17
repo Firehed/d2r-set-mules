@@ -9,6 +9,8 @@ files where possible and published as a static site on GitHub Pages.
 - **Runewords**: every runeword by slot, with its runes, level, allowed bases,
   and stats including the runes' own bonuses for that slot. Filterable, and
   sortable by level or name.
+- **Cube Recipes**: every Horadric Cube recipe, grouped by purpose, with the
+  result's item level and the stats it gets. Filterable.
 - **Where to Level**: for each character level, the act that keeps most of
   the monsters' experience while staying on-level, plus the whole route.
 
@@ -38,9 +40,10 @@ d2r/              one module per page family, plus the shared shell
   stats.py          item stats as readable text (shared by item pages)
   mules.py          item lists, mule packing, the two mule pages
   runewords.py      the runewords page
+  cube.py           the cube recipes page
   leveling.py       the leveling page
 templates/        page HTML with $slots the build fills in
-static/           site.css (shared) and each page's own .css/.js
+static/           site.css and filter.js (shared) and each page's own .css/.js
 data/             game data from d2data (fetched; don't edit)
 transcribed/      tables typed in by hand from other sources
 exports/          generated item lists and mule plans (committed)
@@ -95,8 +98,22 @@ To change the grid sizes, edit `GRIDS` in `d2r/mules.py`.
 
 Runewords come from `runes.json`, rune bonuses from `gems.json`. Stat text is
 worded in `d2r/stats.py`, one entry per property code; a code it doesn't know
-stops the build. The Ladder tag depends on `CURRENT_LADDER_SEASON` in
-`d2r/runewords.py`, which needs bumping when a season starts.
+stops the build. The Ladder tag (here and on cube recipes) depends on
+`CURRENT_LADDER_SEASON` in `d2r/gamedata.py`, which needs bumping when a
+season starts.
+
+## Cube recipes
+
+Recipes come from `cubemain.json`. Inputs are named from their item codes
+(`TYPE_NAMES` in `d2r/cube.py` covers item types; an unknown code stops the
+build). Results use the output item's name when it's a specific item and the
+recipe's description otherwise. Stats come from the recipe's mods, the
+prefix/suffix it forces (`magicprefix.json`, `magicsuffix.json`), or the
+unique it makes, including property groups (`propertygroups.json`), shown as
+"One of" lines. `Recipes.group_of` sorts recipes into groups by their output.
+The item level column is the result's item level, built from the recipe's
+`lvl`, `plvl` (share of character level) and `ilvl` (share of the input
+item's level).
 
 ## Leveling data
 

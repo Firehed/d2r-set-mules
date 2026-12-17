@@ -32,8 +32,8 @@ FOLDS = [
 # duration), so they merge regardless of it.
 PARAM_IS_DURATION = {"dmg-cold"}
 # Codes kept for completeness of the data that have no effect to show.
-# eternity-update isn't defined in properties.txt; Famine's ethereal is a
-# leftover that doesn't show in game.
+# eternity-update is a property group (propertygroups.txt) that only applies
+# in ladder season 16; Famine's ethereal is a leftover that doesn't show in game.
 SILENT = {"eternity-update", "ethereal"}
 
 # {v} is the value or range; {+v} adds a leading + to non-negative values.
@@ -41,6 +41,7 @@ TEXT = {
     "ac": "{+v} Defense",
     "ac%": "{+v}% Enhanced Defense",
     "ac-miss": "{+v} Defense vs. Missile",
+    "ac-hth": "{+v} Defense vs. Melee",
     "abs-cold%": "Cold Absorb {+v}%",
     "abs-fire": "{+v} Fire Absorb",
     "abs-fire%": "Fire Absorb {+v}%",
@@ -103,8 +104,17 @@ TEXT = {
     "pierce-fire": "-{v}% to Enemy Fire Resistance",
     "pierce-ltng": "-{v}% to Enemy Lightning Resistance",
     "pierce-pois": "-{v}% to Enemy Poison Resistance",
+    "pierce-dmg": "-{v}% to Enemy Physical Resistance",
+    "pierce-mag": "-{v}% to Enemy Magic Resistance",
+    # Sunder charms; the value doesn't show in the tooltip.
+    "pierce-immunity-cold": "Monster Cold Immunity is Sundered",
+    "pierce-immunity-fire": "Monster Fire Immunity is Sundered",
+    "pierce-immunity-light": "Monster Lightning Immunity is Sundered",
+    "pierce-immunity-poison": "Monster Poison Immunity is Sundered",
+    "pierce-immunity-damage": "Monster Physical Immunity is Sundered",
+    "pierce-immunity-magic": "Monster Magic Immunity is Sundered",
     "red-dmg": "Damage Reduced by {v}",
-    "red-dmg%": "Physical Damage Taken Reduced by {v}%",
+    "red-dmg%": "Physical Damage Received Reduced by {v}%",
     "red-mag": "Magic Damage Reduced by {v}",
     "reduce-ac": "-{v}% Target Defense",
     "regen": "Replenish Life {+v}",
@@ -115,11 +125,14 @@ TEXT = {
     "res-fire-max": "{+v}% to Maximum Fire Resist",
     "res-ltng": "Lightning Resist {+v}%",
     "res-ltng-max": "{+v}% to Maximum Lightning Resist",
+    "res-mag": "Magic Resist {+v}%",
     "res-pois": "Poison Resist {+v}%",
     "res-pois-len": "Poison Length Reduced by {v}%",
     "res-pois-max": "{+v}% to Maximum Poison Resist",
     "rip": "Slain Monsters Rest in Peace",
+    "levelreq": "{+v} to Required Level",
     "slow": "Slows Target by {v}%",
+    "sock": "{v} Sockets",
     "stam": "{+v} Maximum Stamina",
     "stamdrain": "{+v}% Slower Stamina Drain",
     "str": "{+v} to Strength",
@@ -127,6 +140,11 @@ TEXT = {
     "swing": "{+v}% Increased Attack Speed",
     "thorns": "Attacker Takes Damage of {v}",
     "vit": "{+v} to Vitality",
+}
+# Wording for negative values where the game words them differently; {v} is
+# the value without its sign.
+NEGATIVE = {
+    "red-dmg%": "Physical Damage Received Increased by {v}%",
 }
 # Per-level stats: the param (or min..max) is eighths of a point per level.
 PER_LEVEL = {
@@ -226,6 +244,8 @@ class StatText:
 
     def line(self, p):
         c = p.code
+        if c in NEGATIVE and p.hi < 0:
+            return fill(NEGATIVE[c], -p.hi, -p.lo)
         if c in TEXT:
             return fill(TEXT[c], p.lo, p.hi)
         if c in PER_LEVEL:

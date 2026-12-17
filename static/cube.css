@@ -1,0 +1,6 @@
+/* Cube recipes page: one table per group of recipes. */
+
+.recipes td { vertical-align: top; }
+.recipes td.result { color: var(--accent); font-weight: 600; }
+.recipes td.result .pill { margin-left: 6px; font-weight: 400; }
+ul.inputs { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; }

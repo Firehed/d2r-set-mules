@@ -25,6 +25,7 @@ FILES = [
     # Runewords: the words, rune bonuses, and what's needed to describe stats.
     "json/runes.json", "json/gems.json", "json/properties.json", "json/itemstatcost.json",
     "json/skills.json", "json/skilldesc.json", "json/monstats.json",
+    "json/cubemain.json", "json/magicprefix.json", "json/magicsuffix.json", "json/propertygroups.json",
     "json/localestrings-eng.json", "json/allstrings-eng.json",
     "LICENSE",
 ]

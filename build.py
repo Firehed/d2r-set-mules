@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's own folder off the path
 
-from d2r import leveling, mules, runewords, site  # noqa: E402
+from d2r import cube, leveling, mules, runewords, site  # noqa: E402
 from d2r.gamedata import GameData  # noqa: E402
 
 
@@ -25,6 +25,7 @@ def main():
     pages = [
         *mules.build(game, ROOT / "exports"),
         runewords.build(game),
+        cube.build(game),
         leveling.build(ROOT / "transcribed" / "xp_table.json"),
     ]
     site.write(pages, ROOT / "site")
