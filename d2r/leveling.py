@@ -102,8 +102,10 @@ def route_rows(table, bands):
         pk = fmt(min(per_kill)) if fmt(min(per_kill)) == fmt(max(per_kill)) else f"{fmt(min(per_kill))}–{fmt(max(per_kill))}"
         rows.append(
             f'<tr class="{classes}" data-from="{b["from"]}" data-to="{b["to"]}">'
-            f'<td class="num">{span(b["from"], b["to"])}</td><td>{table.names[b["act"]]}{note}</td>'
-            f'<td class="num r">{span(min(kept), max(kept), "%")}</td><td class="num r">{pk}</td></tr>')
+            f'<td class="num" data-label="Levels">{span(b["from"], b["to"])}</td>'
+            f'<td data-label="Go to">{table.names[b["act"]]}{note}</td>'
+            f'<td class="num r" data-label="You keep">{span(min(kept), max(kept), "%")}</td>'
+            f'<td class="num r" data-label="Exp per kill">{pk}</td></tr>')
     return "".join(rows)
 
 

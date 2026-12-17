@@ -380,10 +380,11 @@ def mule_card(m, mule_label, display_name):
             f'<div class="legend">{legend}</div><div class="grids">{"".join(grids)}</div></section>')
 
 
-def item_rows(items, mule_label, group_key, type_key, note):
+def item_rows(items, columns, group_key, type_key, note):
+    label = [f' data-label="{escape(c)}"' for c in columns]
     rows, prev = [], None
     for i in items:
-        where = (f'<a href="#mule{i["mule"]}">{mule_label} {i["mule"]}</a> · {i["grid"]} · col {i["col"]}, row {i["row"]}'
+        where = (f'<a href="#mule{i["mule"]}">Mule {i["mule"]}</a> · {i["grid"]} · col {i["col"]}, row {i["row"]}'
                  if i["mule"] else "Not placed (cannot drop)")
         classes = " ".join(c for c in ("group-start" if i[group_key] != prev else "", "" if i["mule"] else "excluded") if c)
         prev = i[group_key]
@@ -392,10 +393,10 @@ def item_rows(items, mule_label, group_key, type_key, note):
         rows.append(
             f'<tr class="{classes}" data-name="{escape(i["name"])}" data-mule="{i["mule"] or ""}" data-detail="{escape(detail)}" '
             f'data-search="{escape(search_text(i["name"], i[group_key], i["base"], i[type_key], note(i)))}">'
-            f'<td class="name">{escape(i["name"])}</td><td>{escape(i[group_key])}</td><td>{escape(i["base"])}</td>'
-            f'<td>{escape(i[type_key])}</td><td class="mono">{i["width"]}×{i["height"]}</td>'
-            f'<td class="mono">{i["req_level"] or ""}</td>'
-            f'<td>{pill}</td><td>{where}</td></tr>')
+            f'<td class="name text">{escape(i["name"])}</td><td class="text"{label[1]}>{escape(i[group_key])}</td>'
+            f'<td class="text"{label[2]}>{escape(i["base"])}</td><td class="text"{label[3]}>{escape(i[type_key])}</td>'
+            f'<td class="mono"{label[4]}>{i["width"]}×{i["height"]}</td><td class="mono"{label[5]}>{i["req_level"] or ""}</td>'
+            f'<td>{pill}</td><td class="text"{label[7]}>{where}</td></tr>')
     return "".join(rows)
 
 
@@ -412,7 +413,7 @@ def mule_page(*, file, label, title, theme, mule_label, placeholder, table_title
         mules="\n".join(mule_card(m, mule_label, display_name) for m in plan),
         table_title=escape(table_title),
         columns="".join(f"<th>{escape(c)}</th>" for c in columns),
-        rows=item_rows(items, mule_label, group_key, type_key, note),
+        rows=item_rows(items, columns, group_key, type_key, note),
     )
     return Page(file=file, section="Mules", label=label, title=title, theme=theme, body=body,
                 styles=["mules.css"], scripts=["mules.js"])

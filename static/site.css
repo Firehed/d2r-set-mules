@@ -32,6 +32,7 @@ body::before {
   height: env(safe-area-inset-top, 0px); background: var(--bg);
 }
 [hidden] { display: none !important; }
+a { color: inherit; text-decoration-color: color-mix(in oklab, currentColor 40%, transparent); text-underline-offset: 2px; }
 
 .wrap {
   max-width: 1080px; margin: 0 auto; box-sizing: border-box;
@@ -65,7 +66,9 @@ p { margin: 0; max-width: 68ch; }
 
 /* Panels and tables */
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
-.table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+/* Tables have to fit the page: the frame clips rather than scrolls, so a
+   table never becomes a scroll area inside the scrolling page. */
+.table-wrap { overflow: clip; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 tbody tr:last-child td { border-bottom: 0; }
@@ -90,6 +93,19 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 /* Touch screens keep :hover on the last thing tapped, so only real pointers get it. */
 @media (hover: hover) {
   .site-nav a:not(.brand):not([aria-current]):hover { color: var(--fg); }
+}
+
+/* Narrow screens: rows of a .stack table become blocks, one labeled field
+   per line (labels come from each cell's data-label). */
+@media (max-width: 600px) {
+  .stack thead { display: none; }
+  .stack, .stack tbody, .stack tr, .stack td { display: block; }
+  .stack tr { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .stack tbody tr:last-child { border-bottom: 0; }
+  .stack tr.group-start { border-top: 2px solid var(--line); }
+  .stack td, .stack tr.group-start td { padding: 1px 0; border: 0; min-width: 0; text-align: left; white-space: normal; }
+  .stack td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font: 0.85rem var(--font-body); }
+  .stack td:empty { display: none; }
 }
 
 ul.notes { margin: 0; padding-left: 1.2em; color: var(--muted); max-width: 72ch; display: grid; gap: 6px; }

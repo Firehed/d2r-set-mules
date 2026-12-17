@@ -25,6 +25,10 @@ layout, build commands, and how to add a page.
 - Prose and page structure go in `templates/<page>.html`; Python fills
   `$slots` with escaped HTML. Escape every game-data string with
   `html.escape`.
+- No scroll areas inside the page. Tables sit in `.table-wrap`, which clips
+  rather than scrolls, so a table has to fit: let text columns wrap
+  (`white-space: normal`). Give the table `class="stack"` and each cell a
+  `data-label` so it turns into labeled blocks below 600px.
 - Styles: `static/site.css` holds the shared tokens and components (panels,
   tables, controls, header). Page CSS/JS goes in `static/<page>.css` / `.js`.
   Each page picks an accent via its `theme`.
@@ -36,8 +40,9 @@ layout, build commands, and how to add a page.
 ## Checking changes
 
 - Run `python3 -I build.py`; it rebuilds `site/` from scratch.
-- Look at the pages in a browser at iPad width (about 820px and 1180px), with
-  and without JavaScript. Interactions should work by touch: tap targets at
+- Look at the pages in a browser at desktop and iPad widths (about 1280, 1180
+  and 820px) and at phone width (390px), with and without JavaScript. Nothing
+  should scroll sideways. Interactions should work by touch: tap targets at
   least ~44px where they're primary controls, no hover-only information.
 - If you touch `d2r/mules.py`, `git diff exports/` should be empty unless the
   change is meant to move items.

@@ -3,7 +3,8 @@
 
 :root {
   --item-l: 82%; --item-c: 0.09; --item-fg: #14160f; --hit: #b8860b;
-  --cell: min(34px, calc((100vw - 48px) / 10));
+  /* 10 cells across, inside the page and card padding (16 + 18 a side) and borders. */
+  --cell: min(34px, calc((100vw - 72px) / 10));
 }
 @media (prefers-color-scheme: dark) {
   :root { --item-l: 38%; --item-c: 0.08; --item-fg: #f1efe6; --hit: #f2c14e; }
@@ -81,6 +82,8 @@
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 
-/* Item table */
+/* Item table: text columns wrap so the table fits the page instead of
+   scrolling sideways inside it. */
+td.text { white-space: normal; }
 td.name { color: var(--accent); font-weight: 600; }
 tr.excluded td, tr.excluded td.name { color: var(--muted); font-weight: 400; }
