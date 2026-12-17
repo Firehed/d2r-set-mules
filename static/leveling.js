@@ -35,7 +35,7 @@ function update() {
   if (!valid) {
     if (level === D.cap) {
       $("#go").textContent = "Level cap";
-      $("#why").textContent = `${D.cap} is as high as it goes; there's no more experience to gain.`;
+      $("#why").textContent = `No more experience at ${D.cap}.`;
     }
     return;
   }
@@ -51,10 +51,10 @@ function update() {
   const perKill = D.perKill[level - 1][act] * L.penalty / 100;
   $("#go").textContent = D.names[act];
   $("#why").innerHTML = `You keep <strong>${kept}%</strong>, about <strong>${fmt(perKill)}</strong> exp per kill` +
-    (L.penalty < 100 ? ` after the level ${D.penaltyFrom}+ penalty (${L.penalty}%)` : "") + ". " +
-    (L.next ? `Move on to ${D.names[L.next.act]} at level ${L.next.from}.` : "There's nowhere better to go.");
-  $("#push").innerHTML = L.push ? `Pushing it: <strong>${D.names[L.push.act]}</strong> keeps ` +
-    `${D.kept[level - 1][L.push.act]}% but pays <strong>${L.push.gain}×</strong> as much per kill, if you can clear it.` : "";
+    (L.penalty < 100 ? ` (after the level ${D.penaltyFrom}+ penalty of ${L.penalty}%)` : "") + "." +
+    (L.next ? ` Next: ${D.names[L.next.act]} at level ${L.next.from}.` : "");
+  $("#push").innerHTML = L.push ? `Harder option: <strong>${D.names[L.push.act]}</strong> keeps ` +
+    `${D.kept[level - 1][L.push.act]}% but gives <strong>${L.push.gain}×</strong> the exp per kill.` : "";
 }
 
 function setLevel(level) { input.value = level; update(); }

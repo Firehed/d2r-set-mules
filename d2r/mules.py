@@ -399,7 +399,7 @@ def item_rows(items, mule_label, group_key, type_key, note):
     return "".join(rows)
 
 
-def mule_page(*, file, label, title, theme, lede, mule_label, placeholder, table_title,
+def mule_page(*, file, label, title, theme, mule_label, placeholder, table_title,
               columns, items, plan, display_name, group_key, type_key, note):
     index = "".join(
         f'<a href="#mule{m["mule"]}"><b>{mule_label} {m["mule"]}</b><span>{escape(m["summary"])}</span></a>'
@@ -414,14 +414,12 @@ def mule_page(*, file, label, title, theme, lede, mule_label, placeholder, table
         columns="".join(f"<th>{escape(c)}</th>" for c in columns),
         rows=item_rows(items, mule_label, group_key, type_key, note),
     )
-    return Page(file=file, section="Mules", label=label, title=title, theme=theme, lede=escape(lede),
-                body=body, styles=["mules.css"], scripts=["mules.js"])
+    return Page(file=file, section="Mules", label=label, title=title, theme=theme, body=body,
+                styles=["mules.css"], scripts=["mules.js"])
 
 
 def build(game, exports):
     """Write the item lists and plans to `exports` and return the two pages."""
-    grid_desc = " + ".join(f"{w}×{h} {n.lower()}" for n, w, h in GRIDS)
-
     sets = set_items(game)
     set_plan = plan_json(plan_set_mules(sets), lambda m: f"{m['groups'][0]} – {m['groups'][-1]}")
     add_locations(sets, set_plan)
@@ -433,13 +431,8 @@ def build(game, exports):
     add_locations(uniques, uniq_plan)
     write_exports(exports, "unique_items", uniques, "unique_mule_plan", uniq_plan)
 
-    n_sets = len({i["set"] for i in sets})
     set_page = mule_page(
         file="index.html", label="Set Items", title="Set Item Mules", theme="sets",
-        lede=f"{len(sets)} set items across {n_sets} sets, packed onto {len(set_plan)} mules ({grid_desc}). "
-             "Sets run in alphabetical order and each set stays whole in one grid."
-             + (f" {', '.join(excluded)} is in the game files but has no drop source, so it is listed but not given space."
-                if excluded else ""),
         mule_label="Set Mule", placeholder="Find an item, set, or base (e.g. Tal Rasha, amulet, Shako)",
         table_title="Every set item",
         columns=["Item", "Set", "Base", "Type", "Size", "Req", "Version", "Location"],
@@ -448,8 +441,6 @@ def build(game, exports):
     )
     unique_page = mule_page(
         file="uniques.html", label="Uniques", title="Unique Item Mules", theme="uniques",
-        lede=f"{len(uniques)} unique items that can drop, packed onto {len(uniq_plan)} mules ({grid_desc}). "
-             "Each item class stays on one mule when it fits; classes too big for one mule split by tier.",
         mule_label="Unique Mule", placeholder="Find an item, type, or base (e.g. Harlequin Crest, ring, Archon Plate)",
         table_title="Every unique item",
         columns=["Item", "Group", "Base", "Type", "Size", "Req", "Tier", "Location"],

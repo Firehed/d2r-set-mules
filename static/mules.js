@@ -33,13 +33,13 @@ function show(hits, label) {
   for (const i of ITEMS) i.row.hidden = !names.has(i.name);
   if (hits.length === 1) {
     const i = hits[0];
-    status.innerHTML = `<strong>${esc(i.name)}</strong> — ${esc(i.detail)} — ${esc(i.where)}`;
+    status.innerHTML = `<strong>${esc(i.name)}</strong> · ${esc(i.detail)} · ${esc(i.where)}`;
   } else if (hits.length) {
     const mules = [...new Set(hits.filter(i => i.mule).map(i => i.mule))];
     status.innerHTML = `<strong>${hits.length}</strong> ${esc(label || "items")}` +
       (mules.length ? ` on ${esc(muleLabel)}${mules.length > 1 ? "s" : ""} ${mules.join(", ")}` : "");
   } else {
-    status.textContent = "Nothing matches that. Try part of the name, the base item, or a type like ring or bow.";
+    status.textContent = "No matches.";
   }
 }
 
@@ -54,7 +54,7 @@ function update() {
   for (const e of $$(".mule.nohit")) e.classList.remove("nohit");
   for (const e of $$(".item.match")) e.classList.remove("match");
   for (const i of ITEMS) i.row.hidden = false;
-  status.textContent = "Tap an item for its details, or a colored chip to highlight everything of that kind.";
+  status.textContent = "Tap an item for details, or a colored chip to highlight its group.";
 }
 
 function clearAll() { keyFilter = null; q.value = ""; update(); }

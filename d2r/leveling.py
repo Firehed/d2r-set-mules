@@ -172,7 +172,5 @@ def build(path):
     )
     return Page(
         file="leveling.html", section="Leveling", label="Where to Level", title="Where to Level", theme="leveling",
-        lede=f"Go to the hardest act where you still keep at least {GOOD}% of the monsters' experience. Its monsters "
-             "are about your level, so it's as safe as it is rewarding. If that's too slow or too dangerous, drop back an act.",
         body=body, styles=["leveling.css"], scripts=["leveling.js"],
     )

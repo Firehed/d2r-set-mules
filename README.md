@@ -3,10 +3,10 @@
 Reference pages for Diablo II: Resurrected, built from the game's own data
 files where possible and published as a static site on GitHub Pages.
 
-- **Set Item Mules** / **Uniques** — every set and unique item with its
+- **Set Item Mules** / **Uniques**: every set and unique item with its
   inventory size, packed onto mule characters (10×10 stash + 10×4 inventory)
   so one of everything has a fixed place. Searchable.
-- **Where to Level** — for each character level, the act that keeps most of
+- **Where to Level**: for each character level, the act that keeps most of
   the monsters' experience while staying on-level, plus the whole route.
 
 ## Building
@@ -78,12 +78,12 @@ To change the grid sizes, edit `GRIDS` in `d2r/mules.py`.
 
 ### Exports
 
-- `set_items.csv` / `.json` — every set item: set, name, base, slot, size
+- `set_items.csv` / `.json`: every set item: set, name, base, slot, size
   (cells), level requirement, Classic vs. expansion, whether it drops, and
   where it goes (mule, grid, 1-indexed col/row).
-- `unique_items.csv` / `.json` — every unique that can drop: name, type,
+- `unique_items.csv` / `.json`: every unique that can drop: name, type,
   storage group, base, tier, size, level requirement, and location.
-- `mule_plan.json` / `unique_mule_plan.json` — each mule's contents with
+- `mule_plan.json` / `unique_mule_plan.json`: each mule's contents with
   0-indexed x/y from the top-left of each grid.
 
 ## Leveling data
