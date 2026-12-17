@@ -1,0 +1,24 @@
+  <nav class="index" aria-label="Mules">$index</nav>
+
+  <div class="search" hidden>
+    <div class="search-row">
+      <input id="q" type="search" autocomplete="off" placeholder="$placeholder" aria-label="Find an item">
+      <button type="button" id="clear" hidden>Clear</button>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+
+  <div class="mules" id="mules" data-mule-label="$mule_label">
+$mules
+  </div>
+
+  <section>
+    <h2>$table_title</h2>
+    <p class="lede">Sizes are inventory cells, width × height, from the game's base item data.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>$columns</tr></thead>
+        <tbody id="rows">$rows</tbody>
+      </table>
+    </div>
+  </section>

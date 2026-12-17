@@ -1,0 +1,53 @@
+  <div class="ask panel" hidden>
+    <label>Your level
+      <span class="step">
+        <button type="button" id="dec" aria-label="Level down">−</button>
+        <input id="clvl" type="number" min="1" max="$cap" inputmode="numeric" placeholder="–">
+        <button type="button" id="inc" aria-label="Level up">+</button>
+      </span>
+    </label>
+    <div class="answer" aria-live="polite">
+      <div class="go" id="go"></div>
+      <p id="why"></p>
+      <p id="push"></p>
+    </div>
+  </div>
+
+  <section>
+    <h2>The route</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Levels</th><th>Go to</th><th class="r">You keep</th><th class="r">Exp per kill</th></tr></thead>
+      <tbody id="route">$route</tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Every act at every level</h2>
+    <p class="muted">Darker means you keep more of the act's experience. The bars underneath mark the route.</p>
+    <div class="heat panel">
+      $chart
+      <div class="readout" id="readout" aria-live="polite"></div>
+    </div>
+    <div class="key">
+      <span>5%<span class="ramp"></span>100% kept</span>
+      <span><span class="swatch"></span>the route</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Worth knowing</h2>
+    <ul class="notes">
+      <li><strong>Level 25 changes everything.</strong> Before it, monsters more than a few levels above you give almost
+        nothing. From 25, they give your level ÷ theirs, so a harder difficulty can pay several times more per kill,
+        if you can kill fast enough and survive. That's why being carried through Nightmare or Hell works from 25.</li>
+      <li><strong>Each step up is worth more than the last.</strong> Average experience per kill roughly doubles each
+        act through Normal, jumping 4× into Act 5; it climbs more slowly through Nightmare, then more than doubles into
+        Hell. Hell Acts 2–5 are all worth about the same per kill, so from 70 choose among them for speed and safety.</li>
+      <li><strong>From 70, every kill is worth less</strong>, wherever you are: 72% at 75, 48% at 80, 25% at 85, 6% at
+        90 and under 1% at 97. It doesn't change where to go, only how long a level takes.</li>
+      <li><strong>Past about 90 nothing keeps up.</strong> No monster is high enough level, and Hell Act 4 is the last
+        to give much. $cap is the level cap.</li>
+    </ul>
+  </section>
+
+  <script type="application/json" id="level-data">$data</script>

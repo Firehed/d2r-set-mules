@@ -1,0 +1,86 @@
+/* Mule pages: an index of mules, a sticky search bar, one card per mule with
+   its stash and inventory drawn to the game's cell grid, then every item. */
+
+:root {
+  --item-l: 82%; --item-c: 0.09; --item-fg: #14160f; --hit: #b8860b;
+  --cell: min(34px, calc((100vw - 48px) / 10));
+}
+@media (prefers-color-scheme: dark) {
+  :root { --item-l: 38%; --item-c: 0.08; --item-fg: #f1efe6; --hit: #f2c14e; }
+}
+
+/* Index of mules */
+.index { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.index a {
+  display: grid; gap: 2px; align-content: start; padding: 10px 12px; text-decoration: none; color: inherit;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+}
+.index b { font-family: var(--font-display); }
+.index span { font-size: 0.85rem; color: var(--muted); }
+@media (hover: hover) { .index a:hover { border-color: var(--accent); } }
+
+/* Sticky search */
+.search {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: grid; gap: 8px; padding-block: 10px;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.search-row { display: flex; gap: 8px; }
+.search input { flex: 1; min-width: 0; }
+.status { font-size: 0.9rem; color: var(--muted); min-height: 1.5em; }
+.status strong { color: var(--fg); }
+
+/* Mule cards */
+.mules { display: grid; gap: 18px; }
+.mule {
+  display: grid; gap: 14px; padding: 18px;
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--search-h, 0px) + 12px);
+}
+.mule-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.mule-head .range { color: var(--muted); }
+.mule.nohit { display: none; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-size: 0.82rem; border-radius: 3px; padding: 2px 8px;
+  border: 1px solid transparent; color: var(--item-fg);
+  background: oklch(var(--item-l) var(--item-c) var(--h));
+}
+.chip[role="button"] { cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 0 2px var(--hit); }
+
+.grids { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.grid-box { display: grid; gap: 4px; }
+.grid-box .label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.grid {
+  position: relative; display: grid;
+  grid-template-columns: repeat(10, var(--cell)); grid-auto-rows: var(--cell);
+  background-color: var(--well);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  border: 1px solid var(--line);
+}
+.item {
+  margin: 1px; padding: 2px; box-sizing: border-box; overflow: hidden; border-radius: 2px;
+  background: oklch(var(--item-l) var(--item-c) var(--h));
+  color: var(--item-fg); border: 1px solid oklch(calc(var(--item-l) - 18%) var(--item-c) var(--h));
+  font-size: 0.62rem; line-height: 1.1;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  hyphens: auto; word-break: break-word;
+}
+.item[role="button"] { cursor: pointer; }
+.dim .item:not(.match) { opacity: 0.18; }
+.item.match { box-shadow: 0 0 0 2px var(--hit); z-index: 1; }
+.item.picked { box-shadow: 0 0 0 3px var(--hit); z-index: 2; }
+
+/* Tap targets: no text selection or callout on long press. */
+.item, .chip {
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+
+/* Item table */
+td.name { color: var(--accent); font-weight: 600; }
+tr.excluded td, tr.excluded td.name { color: var(--muted); font-weight: 400; }

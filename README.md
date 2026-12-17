@@ -1,25 +1,62 @@
-# D2R Set Item Mules
+# D2R Tools
 
-Every Diablo II: Resurrected set and unique item with its inventory size,
-plus a plan for storing one of each across mule characters (10×10 stash +
-10×4 inventory). Set items and uniques use separate mule series.
+Reference pages for Diablo II: Resurrected, built from the game's own data
+files where possible and published as a static site on GitHub Pages.
 
-## Outputs
+- **Set Item Mules** / **Uniques** — every set and unique item with its
+  inventory size, packed onto mule characters (10×10 stash + 10×4 inventory)
+  so one of everything has a fixed place. Searchable.
+- **Where to Level** — for each character level, the act that keeps most of
+  the monsters' experience while staying on-level, plus the whole route.
 
-- `set_items.csv` / `set_items.json` — every set item: set, name, base, slot,
-  size (cells), level requirement, Classic vs. expansion, whether it drops,
-  and where it goes (mule, grid, 1-indexed col/row).
-- `unique_items.csv` / `unique_items.json` — every unique that can drop: name,
-  type, storage group, base, tier, size, level requirement, and location.
-- `mule_plan.json` / `unique_mule_plan.json` — each mule's contents with
-  0-indexed x/y from the top-left of each grid.
-- `site/` — the static site (not committed; the deploy builds it):
-  - `index.html` / `uniques.html` — viewers for each mule plan with search.
-  - `leveling.html` — where to level: the route by character level, built
-    from `xp_table.json` (experience kept per act at each level, transcribed
-    from a community leveling table) by `leveling.template.html`.
+## Building
 
-## Layout rules
+```sh
+python3 -I fetch_data.py   # pull the latest game data into data/
+python3 -I build.py        # write site/ and exports/
+```
+
+Open `site/index.html` to browse the result. There are no dependencies beyond
+Python 3.9+.
+
+`fetch_data.py` takes an optional version (e.g. `3.4.95032`) to pin a release;
+the version in use is recorded in `data/SOURCE.json`. After a patch, rebuild
+and check `git diff exports/` to see what changed. Adding sets will usually
+move the sets after them alphabetically to different mules.
+
+## Layout
+
+```
+build.py          entry point: builds every page, writes site/ and exports/
+fetch_data.py     downloads game data into data/
+d2r/              one module per page family, plus the shared shell
+  site.py           Page, header nav, layout, writing site/
+  gamedata.py       reading data/
+  mules.py          item lists, mule packing, the two mule pages
+  leveling.py       the leveling page
+templates/        page HTML with $slots the build fills in
+static/           site.css (shared) and each page's own .css/.js
+data/             game data from d2data (fetched; don't edit)
+transcribed/      tables typed in by hand from other sources
+exports/          generated item lists and mule plans (committed)
+site/             the built site (not committed; the deploy builds it)
+```
+
+Pages are written as finished HTML at build time and read fine without
+JavaScript. Each page's script only adds interaction on top: search and
+highlighting on the mule pages, the level picker and chart scrubbing on the
+leveling page.
+
+### Adding a page
+
+1. Write `d2r/<name>.py` with a `build(...)` function that returns a `Page`
+   (see `d2r/site.py`). Render the content into `templates/<name>.html`.
+2. Put page-specific styles and script in `static/<name>.css` / `.js`; reuse
+   what `static/site.css` already provides first.
+3. Add it to the `pages` list in `build.py`. That list sets the header order;
+   pages with the same `section` are grouped in the header.
+
+## Mule layout rules
 
 Sets:
 - Each set is placed whole in a single grid (stash or inventory), never split.
@@ -28,8 +65,8 @@ Sets:
 - Sets that can't drop (currently Warlord's Glory) are listed but not placed.
 
 Uniques:
-- Items are grouped by class (`UNIQUE_GROUPS` in `build.py`); small related
-  classes share a group, e.g. Gloves, Boots & Belts.
+- Items are grouped by class (`UNIQUE_GROUPS` in `d2r/mules.py`); small
+  related classes share a group, e.g. Gloves, Boots & Belts.
 - Each group goes whole onto the first mule with room for it, so small groups
   fill gaps left by bigger ones.
 - Groups too big for one mule (body armor, swords, axes, polearms) split by
@@ -37,30 +74,30 @@ Uniques:
 - A new item type in a future patch stops the build with a message saying
   where to add it.
 
-## Regenerating after a patch
+To change the grid sizes, edit `GRIDS` in `d2r/mules.py`.
 
-```sh
-python3 -I fetch_data.py   # pull the latest game data into data/
-python3 -I build.py        # rebuild every output
-```
+### Exports
 
-`fetch_data.py` takes an optional version (e.g. `3.4.95032`) to pin a release.
-The version in use is recorded in `data/SOURCE.json`; check `git diff` after
-regenerating to see what the patch changed. Adding sets will usually move
-the sets that come after them alphabetically to different mules.
+- `set_items.csv` / `.json` — every set item: set, name, base, slot, size
+  (cells), level requirement, Classic vs. expansion, whether it drops, and
+  where it goes (mule, grid, 1-indexed col/row).
+- `unique_items.csv` / `.json` — every unique that can drop: name, type,
+  storage group, base, tier, size, level requirement, and location.
+- `mule_plan.json` / `unique_mule_plan.json` — each mule's contents with
+  0-indexed x/y from the top-left of each grid.
 
-To change the grid sizes, edit `GRIDS` in `build.py`. The page's look lives in
-`mules.template.html`; `build.py` fills in the data to produce both mule pages.
+## Leveling data
+
+`transcribed/xp_table.json` is a community leveling table typed in by hand:
+the share of experience kept in each act at each character level, each act's
+average base experience per kill, and the level 70+ experience penalty.
+`d2r/leveling.py` works out the route from it; its thresholds are constants
+at the top of that file.
 
 ## Hosting
 
-Open `site/index.html` locally after a build to browse the site. Every page shares one header, built from `SITE_PAGES` in `build.py`
-(file, label, section; pages in the same section are grouped). To add a tool:
-write its template with a `<!--SITE_NAV-->` placeholder where the header goes,
-have `main()` write it into `site/`, and add it to `SITE_PAGES`. The build
-stops if `SITE_PAGES` names a page it didn't write.
 On every push to `main`, `.github/workflows/pages.yml` runs the build and
-deploys `site/` to GitHub Pages (enable Pages with source "GitHub Actions").
+deploys `site/` to GitHub Pages (Pages source: "GitHub Actions").
 
 ## Data source
 

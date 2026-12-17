@@ -1,0 +1,41 @@
+# Working on this repo
+
+A static reference site for Diablo II: Resurrected. Read README.md for the
+layout, build commands, and how to add a page.
+
+## What the site is
+
+- Plain reference material, used mostly on an iPad during offline/solo play.
+  Each page stands alone and is reached from the site header; pages don't
+  link to each other.
+- No saved state: no localStorage, cookies, or "my items" trackers. Anything
+  interactive resets on reload.
+- Data comes from the game files (`data/`, via `fetch_data.py`) wherever
+  possible, so a patch updates the site by rebuilding. Hand-entered tables go
+  in `transcribed/` with a note on where they came from.
+
+## How pages are built
+
+- The build writes finished HTML. A page must be fully readable with
+  JavaScript off; scripts only enhance it (filtering, pickers, highlighting).
+  Controls that only work with JS start `hidden` and the script reveals them.
+- Logic and numbers live in Python (`d2r/<page>.py`). If a script needs
+  computed values, the build embeds them as JSON
+  (`<script type="application/json">`); don't reimplement the calculation in JS.
+- Prose and page structure go in `templates/<page>.html`; Python fills
+  `$slots` with escaped HTML. Escape every game-data string with
+  `html.escape`.
+- Styles: `static/site.css` holds the shared tokens and components (panels,
+  tables, controls, header). Page CSS/JS goes in `static/<page>.css` / `.js`.
+  Each page picks an accent via its `theme`.
+- Python stays standard-library only and runs on 3.9 (the local
+  `python3`): no `match`, no backslashes inside f-string expressions.
+
+## Checking changes
+
+- Run `python3 -I build.py`; it rebuilds `site/` from scratch.
+- Look at the pages in a browser at iPad width (about 820px and 1180px), with
+  and without JavaScript. Interactions should work by touch: tap targets at
+  least ~44px where they're primary controls, no hover-only information.
+- If you touch `d2r/mules.py`, `git diff exports/` should be empty unless the
+  change is meant to move items.
